@@ -16,7 +16,8 @@ $data = ['sets' => $awam];
 $bergrid = (bool) array_filter(array_merge(...array_values(array_map(fn($s) => $s['questions'], $awam)) ?: [[]]), fn($q) => $q['mode'] === 'formula' && $q['grid']);
 $skrip = $bergrid ? ['/assets/vendor/formula.min.js', '/assets/js/formula-enjin.js', '/assets/js/latihan.js'] : ['/assets/js/latihan.js'];
 $jumlahSoalan = array_sum(array_map(fn($s) => count($s['questions']), $awam));
-$kp = ['ikon' => 'list-checks', 'eyebrow' => $info['nama'], 'tajuk' => te('hal.practice'), 'intro' => $e($huraian),
+$simbol = $subjekId === 'excel';   // soalan formula Excel
+$kp = ['ikon' => 'list-checks', 'eyebrow' => $info['nama'], 'tajuk' => te('hal.practice'), 'intro' => $e($huraian), 'padat' => true,
     'angka' => [[count($awam), t('kira.set')], [$jumlahSoalan, t('kira.soalan')]],
     'aksi' => in_array('playground', Laluan::halaman($subjekId), true)
         ? '<a class="btn btn-kedua" href="' . Laluan::subjek($subjekId, 'playground') . '">' . Papar::ikon('flask-conical') . te('lat.ke_makmal_btn') . '</a>' : ''];

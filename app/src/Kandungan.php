@@ -9,10 +9,12 @@ declare(strict_types=1);
  * subjek (benih sahaja buat masa ini — diubah dalam config/pek, belum dari admin); 'jejak' = modul jejak pembelajaran (src/Jejak.php),
  * sama seperti 'utama': benih dalam config/pek, data/kandungan/<subjek>/[en/]jejak.json menang. 'panduan' = panduan langkah demi
  * langkah subjek cabang AI (slug → panduan → bab → langkah; skema dalam excel/docs/REVAMP.md §panduan), benih sahaja buat masa ini.
+ * 'fungsi' = halaman sendiri untuk fungsi Excel terpilih (nama → argumen, contoh grid, ralat, petua; /excel/reference/<nama>;
+ * skema dalam excel/docs/REVAMP.md §fungsi), benih sahaja.
  */
 final class Kandungan
 {
-    public const JENIS = ['latihan', 'prompt', 'utama', 'cheatsheet', 'rujukan', 'formula', 'playground', 'jejak', 'panduan'];
+    public const JENIS = ['latihan', 'prompt', 'utama', 'cheatsheet', 'rujukan', 'formula', 'playground', 'jejak', 'panduan', 'fungsi'];
     private const SEJARAH_SIMPAN = 60;
 
     public static function akar(): string

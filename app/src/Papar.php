@@ -20,6 +20,9 @@ final class Papar
         $data = [];             // window.DATA (JSON) untuk JS halaman
         $widget = true;         // butang tutor terapung
         $noindex = false;
+        $atas = false;          // butang 'ke atas' untuk halaman panjang (tapak.js [data-ke-atas])
+        $simbol = false;        // jalur simbol formula telefon (assets/js/simbol.js) untuk input[data-simbol]
+        $seo = true;            // tajuk/huraian config/bahasa 'seo.<subjek>[.<halaman>].tajuk|huraian' menang bila ada
         ob_start();
         require __DIR__ . "/papar/$templat.php";
         $badan = (string) ob_get_clean();

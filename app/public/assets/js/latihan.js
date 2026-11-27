@@ -162,7 +162,7 @@
                 <div class="medan-fx">
                     ${q.highlight && !pint ? `<span class="medan-fx-nama" aria-hidden="true">${esc(q.highlight)}</span>` : ''}
                     ${q.mode === 'formula' ? '<span class="medan-fx-fx" aria-hidden="true">fx</span>' : ''}
-                    <input id="answer-input" ${pint ? 'data-pintasan' : ''} type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                    <input id="answer-input" ${pint ? 'data-pintasan' : ''} ${q.mode === 'formula' ? 'data-simbol' : ''} type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                        placeholder="${pint ? 'Ctrl + …' : q.mode === 'result' ? '' : '=…'}" aria-describedby="ralat-input">
                 </div>
                 <p id="ralat-input" class="text-sm text-err mt-2" hidden></p>

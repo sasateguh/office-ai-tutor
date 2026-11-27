@@ -10,6 +10,28 @@
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const ikon = (n, k) => (window.IKON && window.IKON[n] ? window.IKON[n].replace('class="', 'class="' + (k || 'w-4 h-4') + ' ') : '');
     const markdown = (s) => (window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(String(s || ''))) : esc(s));
+    // Selepas markdown: (1) jadual → label lajur pada setiap sel (data-label); dalam gelembung sempit (telefon, widget) setiap baris
+    // dipapar sebagai kad bertindan (tapak.css .jadual-tindan, @container) — jadual 3 lajur dalam 272 px terpotong tanpa petunjuk
+    // (diukur 28 Nov 2026). Peranan ARIA dikekalkan kerana display:block membuang semantik jadual dalam Safari.
+    // (2) pautan ke laman lain dibuka dalam tab baharu; pautan laman ini (PETA LAMAN tutor) kekal dalam tab yang sama.
+    function kemas(el) {
+        el.querySelectorAll('table').forEach((tb) => {
+            const tajuk = [...tb.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+            if (!tajuk.length) return;
+            tb.classList.add('jadual-tindan');
+            tb.setAttribute('role', 'table');
+            tb.querySelectorAll('thead, tbody').forEach((x) => x.setAttribute('role', 'rowgroup'));
+            tb.querySelectorAll('tr').forEach((tr) => tr.setAttribute('role', 'row'));
+            tb.querySelectorAll('thead th').forEach((th) => th.setAttribute('role', 'columnheader'));
+            tb.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => {
+                td.setAttribute('role', 'cell');
+                if (tajuk[i]) td.setAttribute('data-label', tajuk[i]);
+            }));
+        });
+        el.querySelectorAll('a[href]').forEach((a) => {
+            try { if (new URL(a.getAttribute('href'), location.href).origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } } catch (e) {}
+        });
+    }
 
     function baca() { try { const h = JSON.parse(localStorage.getItem(KUNCI) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
     function tulis(h) {
@@ -78,7 +100,7 @@
                 w.innerHTML = `<span class="avatar-ai ${ralat ? 'bg-err-soft text-err' : ''}" aria-hidden="true">${ikon(ralat ? 'triangle-alert' : 'sparkle', 'w-4 h-4')}</span>
                     <div class="gelembung-ai ${ralat ? 'ralat' : ''} ${kecil ? 'px-3.5 py-2.5' : ''}"><div class="prosa ${kecil ? 'text-sm' : ''} ${ralat ? 'text-err' : ''}"></div></div>`;
                 const isiEl = w.querySelector('.prosa');
-                if (ralat) isiEl.textContent = isi; else isiEl.innerHTML = markdown(isi);
+                if (ralat) isiEl.textContent = isi; else { isiEl.innerHTML = markdown(isi); kemas(isiEl); }
             }
             mesej.appendChild(w);
             return w;

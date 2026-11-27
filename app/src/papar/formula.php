@@ -7,10 +7,12 @@ $d = Kandungan::baca('excel', 'formula', $bhs);
 $tajuk = Papar::polos($d['tajuk'] ?? t('hal.formulas'));
 $huraian = Papar::polos($d['intro'] ?? '');
 $skrip = ['/assets/js/tapis.js'];
+$atas = true;
 $bil = array_count_values(array_column($d['formula'] ?? [], 'cat'));
 $katTapis = array_map(fn($k) => $k['label'], $d['kategori'] ?? []);
 $jumlah = count($d['formula'] ?? []);
 $tempatCari = t('fx.cari');
+$halFn = Laluan::fungsi('excel', $bhs);   // fungsi yang ada halaman sendiri (/excel/reference/<nama>)
 ?>
 <?php
 $kp = ['ikon' => 'square-function', 'eyebrow' => 'Excel', 'tajuk' => $f($d['tajuk'] ?? ''), 'intro' => $f($d['intro'] ?? ''),
@@ -39,6 +41,7 @@ require __DIR__ . '/_kepala-hal.php';
       <span class="block mt-4"></span>
       <p class="mt-auto pt-4 border-t border-line text-sm text-ink-2 teks"><span class="font-semibold text-ink"><?= te('fx.kegunaan') ?></span> <?= $f($r['usecase']) ?></p>
       <?php endif; ?>
+      <?php if (isset($halFn[$r['name']])): ?><p class="mt-4 text-sm"><a class="pautan" href="<?= $e(Laluan::fungsiUrl('excel', $r['name'])) ?>"><?= te('fn.hal.panduan', ['nama' => $r['name']]) ?></a></p><?php endif; ?>
     </article>
     <?php endforeach; ?>
   </div>

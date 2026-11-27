@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../src/Stats.php';
 require_once __DIR__ . '/../../src/Kandungan.php';
 require_once __DIR__ . '/../../src/Subjek.php';
 require_once __DIR__ . '/../../src/Bahasa.php';
+require_once __DIR__ . '/../../src/Tutor.php';
 
 // Bahasa mesej ralat + arahan AI: ?bahasa=en (dihantar oleh chat.js/widget.js ikut halaman). Dibaca SEBELUM had kadar.
 Bahasa::tetap((string) ($_GET['bahasa'] ?? 'ms'));
@@ -85,13 +86,13 @@ try {
     }
 
     // Subjek: arahan AI + statistik ikut subjek. Draf = admin yang log masuk sahaja (pratonton).
-    $subjek = (string) ($input['subjek'] ?? 'excel');
+    $subjek = is_string($input['subjek'] ?? null) ? $input['subjek'] : 'excel';
     if (!Subjek::bolehLihat($subjek) || !in_array('tutor', Subjek::semua()[$subjek]['halaman'], true)) {
         jsonError(404, t('api.subjek'));   // subjek tanpa halaman tutor (cth cabang AI) tiada arahan AI: bukan untuk chat
     }
 
-    $message = trim((string) ($input['message'] ?? ''));
-    $imageData = (string) ($input['image'] ?? '');
+    $message = is_string($input['message'] ?? null) ? trim($input['message']) : '';   // tatasusunan/objek = mesej kosong (bukan amaran PHP)
+    $imageData = is_string($input['image'] ?? null) ? $input['image'] : '';
     if ($message === '' && $imageData === '') {
         jsonError(400, t('api.kosong'));
     }
@@ -160,7 +161,8 @@ try {
         $history = $kept;
     }
 
-    $systemPrompt = (string) (Kandungan::baca($subjek, 'prompt', Bahasa::kod()) ?: Kandungan::baca($subjek, 'prompt'));
+    // arahan subjek (admin boleh sunting) + peta laman + rujukan tersemak yang sepadan dengan soalan: src/Tutor.php
+    $systemPrompt = Tutor::sistem($subjek, Bahasa::kod(), $message);
 
     // Build current user message — multi-part if image attached
     if ($imageDataUri !== null) {
@@ -198,7 +200,7 @@ try {
 
     $stats = new Stats(__DIR__ . '/../../data/statistik.db');
     try {
-        $reply = $pool->chat($messages);
+        $reply = Tutor::kemasJawapan($pool->chat($messages), Bahasa::kod());   // pautan tak wujud → teks, BM Indonesia → Malaysia
     } catch (Throwable $e) {
         $stats->rekod('chat', $subjek, 'gagal', $message !== '' ? $message : '[gambar]');
         throw $e;

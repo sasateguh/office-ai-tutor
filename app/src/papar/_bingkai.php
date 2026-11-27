@@ -8,6 +8,15 @@ $laman = require __DIR__ . '/../../config/laman.php';
 $bhs = Bahasa::kod();
 $subjekInfo = $subjekId ? Subjek::semua()[$subjekId] : null;
 $jenama = $laman['jenama'];
+// Tajuk + huraian untuk enjin carian (kata yang dicari orang, cth "Formula Excel"), berasingan daripada H1 halaman:
+// config/bahasa 'seo.<subjek|utama>[.<halaman>].tajuk|huraian'. Templat yang menetapkan tajuk sendiri: \$seo = false.
+$kunciSeo = 'seo.' . ($subjekId ?? 'utama') . (($halaman ?? '') !== '' ? '.' . $halaman : '');
+if ($seo && Bahasa::ada("$kunciSeo.tajuk")) {
+    $tajuk = t("$kunciSeo.tajuk");
+}
+if ($seo && Bahasa::ada("$kunciSeo.huraian")) {
+    $huraian = t("$kunciSeo.huraian");
+}
 $tajukPenuh = $tajuk !== '' ? "$tajuk · $jenama" : $jenama;
 $laluanTanpaBahasa = $subjekId === null && ($halaman ?? '') === '' ? '/' : (string) preg_replace('~^/en(?=/)~', '', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH));
 $urlBahasa = fn(string $b) => Bahasa::awalan($b) . $laluanTanpaBahasa;
@@ -61,6 +70,7 @@ require_once __DIR__ . '/../Graf.php';
 <?= $utama ? Graf::utama($laman, $bhs, $huraian) : '' ?>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= Papar::aset('/assets/css/tw.css') ?>">
+<link rel="stylesheet" href="<?= Papar::aset('/assets/css/interaksi.css') ?>">
 <?php foreach ($gaya as $g): ?><link rel="stylesheet" href="<?= Papar::aset($g) ?>">
 <?php endforeach; ?><script>
 // tema sebelum lukisan pertama (tiada kelip putih dalam mod gelap): pilihan pengguna → sistem.
@@ -78,13 +88,17 @@ window.LAMAN = <?= json_encode([
     'T' => array_filter(Bahasa::senarai(), fn($k) => str_starts_with($k, 'js.'), ARRAY_FILTER_USE_KEY),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 window.IKON = <?= json_encode(array_combine($ikonJs = ['check', 'lightbulb', 'message-square', 'arrow-right', 'triangle-alert', 'circle-check', 'circle-x', 'rotate-ccw', 'paperclip', 'sparkle', 'x', 'arrow-up', 'arrow-down'], array_map(fn($n) => Ikon::svg($n, ''), $ikonJs)), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
-<?php if ($data): ?>window.DATA = <?= json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+<?php if ($simbol): require_once __DIR__ . '/../Fungsi.php'; $fnNama = Fungsi::semua('ms'); usort($fnNama, fn($a, $b) => [empty($a['popular']), $a['name']] <=> [empty($b['popular']), $b['name']]); ?>window.FUNGSI_NAMA = <?= json_encode(array_column($fnNama, 'name'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;
+<?php endif; ?><?php if ($data): ?>window.DATA = <?= json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 <?php endif; ?>
 </script>
 <script src="<?= Papar::aset('/assets/js/tapak.js') ?>" defer></script>
 <script src="<?= Papar::aset('/assets/js/stat.js') ?>" defer></script>
-<?php foreach ($skrip as $s): ?><script src="<?= Papar::aset($s) ?>" defer></script>
+<?php $an = $laman['analitik'] ?? []; if (!empty($an['id']) && !empty($an['skrip']) && !isset($_COOKIE['excel_admin'])): ?><script defer src="<?= $e($an['skrip']) ?>" data-website-id="<?= $e($an['id']) ?>" data-domains="<?= $e($an['domain'] ?? '') ?>" data-do-not-track="true"></script>
+<?php endif; ?><?php foreach ($skrip as $s): ?><script src="<?= Papar::aset($s) ?>" defer></script>
 <?php endforeach; ?>
+<?php if ($simbol): ?><script src="<?= Papar::aset('/assets/js/simbol.js') ?>" defer></script>
+<?php endif; ?>
 </head>
 <body class="min-h-screen flex flex-col">
 <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn btn-utama"><?= te('nav.langkau') ?></a>
@@ -217,12 +231,12 @@ window.IKON = <?= json_encode(array_combine($ikonJs = ['check', 'lightbulb', 'me
     <div>
       <p class="eyebrow-aksen mb-4"><?= te('kaki.tapak') ?></p>
       <ul class="space-y-2.5 text-sm text-ink-2">
-        <li><a class="hover:text-ink" href="<?= $e($urlBahasa(Bahasa::lain())) ?>" hreflang="<?= Bahasa::lain() ?>"><?= te('nav.bahasa_lain') ?></a></li>
+        <li><a class="inline-flex items-center min-h-6 hover:text-ink" href="<?= $e($urlBahasa(Bahasa::lain())) ?>" hreflang="<?= Bahasa::lain() ?>"><?= te('nav.bahasa_lain') ?></a></li>
         <?php if (!empty($laman['pengajar']['whatsapp'])): ?>
-        <li><a class="hover:text-ink" href="https://wa.me/<?= $e($laman['pengajar']['whatsapp']) ?>" rel="noopener" target="_blank"><?= te('kaki.hubungi', ['nama' => $laman['pengajar']['nama']]) ?></a></li>
+        <li><a class="inline-flex items-center min-h-6 hover:text-ink" href="https://wa.me/<?= $e($laman['pengajar']['whatsapp']) ?>" rel="noopener" target="_blank"><?= te('kaki.hubungi', ['nama' => $laman['pengajar']['nama']]) ?></a></li>
         <?php endif; ?>
         <?php if (!empty($laman['sumber'])): ?>
-        <li><a class="hover:text-ink" href="<?= $e($laman['sumber']) ?>" rel="noopener" target="_blank"><?= te('kaki.sumber') ?></a></li>
+        <li><a class="inline-flex items-center min-h-6 hover:text-ink" href="<?= $e($laman['sumber']) ?>" rel="noopener" target="_blank"><?= te('kaki.sumber') ?></a></li>
         <?php endif; ?>
       </ul>
     </div>
@@ -231,13 +245,16 @@ window.IKON = <?= json_encode(array_combine($ikonJs = ['check', 'lightbulb', 'me
     <div class="bekas py-6 flex flex-col sm:flex-row gap-3 sm:items-center justify-between text-xs text-muted">
       <div class="min-w-0 space-y-1">
         <p>© <?= date('Y') ?> <?= $e($laman['pemilik'] ?? $laman['pengajar']['nama']) ?>. <?= te('kaki.hak') ?></p>
-        <?php if ($adaInduk): ?><p><a class="hover:text-ink" href="<?= $e($induk['url'][$bhs] ?? $induk['org']['url']) ?>"><?= te('kaki.induk') ?></a> · <?= $e($induk['org']['legalName']) ?></p><?php endif; ?>
+        <?php if ($adaInduk): ?><p><a class="inline-flex items-center min-h-6 hover:text-ink" href="<?= $e($induk['url'][$bhs] ?? $induk['org']['url']) ?>"><?= te('kaki.induk') ?></a> · <?= $e($induk['org']['legalName']) ?></p><?php endif; ?>
       </div>
       <p class="max-w-xl sm:text-right"><?= te('kaki.tanda_dagangan') ?></p>
     </div>
   </div>
 </footer>
 
+<?php if ($atas): ?>
+<a href="#isi" class="ke-atas" data-ke-atas hidden aria-label="<?= te('nav.ke_atas') ?>" data-cetak="sorok"><?= Papar::ikon('arrow-up', 'w-5 h-5') ?></a>
+<?php endif; ?>
 <?php // tutor terapung hanya di halaman rujukan (latihan ada butang Tanya sendiri; gambaran + tutor ada kad/halaman sendiri)
 if ($widget && $subjekId && in_array($halaman, ['cheatsheet', 'formulas', 'reference'], true) && in_array('tutor', Laluan::halaman($subjekId), true)) {
     require __DIR__ . '/_widget.php';

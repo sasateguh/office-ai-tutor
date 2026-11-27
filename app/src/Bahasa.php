@@ -46,6 +46,12 @@ final class Bahasa
         return self::$teks[$kod];
     }
 
+    /** Kunci wujud dalam bahasa semasa (kunci pilihan, cth tajuk SEO; t() melog kunci yang tiada). */
+    public static function ada(string $kunci): bool
+    {
+        return isset(self::senarai()[$kunci]);
+    }
+
     /** t('nav.cheatsheet'), t('kira.fungsi', ['n' => 499]) → ganti {n}. */
     public static function t(string $kunci, array $ganti = []): string
     {

@@ -1,5 +1,5 @@
 <?php
-/** /sitemap.xml — setiap halaman setiap subjek yang DITERBITKAN, dalam dua bahasa (xhtml:link hreflang). */
+/** /sitemap.xml — setiap halaman setiap subjek yang DITERBITKAN + halaman fungsi, dalam dua bahasa (xhtml:link hreflang). */
 header('Content-Type: application/xml; charset=utf-8');
 $asas = (require __DIR__ . '/../../config/laman.php')['url'];
 $url = [['/', '1.0']];
@@ -10,6 +10,9 @@ foreach (Subjek::semua() as $id => $s) {
     $url[] = ["/$id/", '0.9'];
     foreach ($s['halaman'] as $hal) {
         $url[] = ["/$id/$hal", in_array($hal, ['reference', 'practice'], true) ? '0.9' : '0.8'];
+    }
+    foreach (array_keys(Laluan::fungsi($id, 'ms')) as $nama) {   // halaman satu fungsi (config/pek/<id>/fungsi.php)
+        $url[] = [Laluan::fungsiUrl($id, $nama, 'ms'), '0.8'];
     }
 }
 echo '<?xml version="1.0" encoding="UTF-8"?>', "\n",

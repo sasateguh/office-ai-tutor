@@ -7,7 +7,8 @@ $tajuk = t('hal.playground');
 $huraian = t('pg.meta');
 $data = ['playground' => $pg, 'kunci' => 'excel_playground_v1' . ($bhs === 'en' ? '_en' : '')];
 $skrip = ['/assets/vendor/formula.min.js', '/assets/js/formula-enjin.js', '/assets/js/playground.js'];
-$kp = ['ikon' => 'flask-conical', 'eyebrow' => 'Excel', 'tajuk' => te('hal.playground'), 'intro' => te('pg.intro'),
+$simbol = true;
+$kp = ['ikon' => 'flask-conical', 'eyebrow' => 'Excel', 'tajuk' => te('hal.playground'), 'intro' => te('pg.intro'), 'padat' => true,
     'angka' => [[count($pg), t('pg.angka.data')], [array_sum(array_map(fn($d) => count($d['cadangan'] ?? []), $pg)), t('pg.angka.cuba')]]];
 ?>
 <?php include __DIR__ . '/_kepala-hal.php'; ?>
@@ -26,7 +27,7 @@ $kp = ['ikon' => 'flask-conical', 'eyebrow' => 'Excel', 'tajuk' => te('hal.playg
       <div class="flex items-stretch">
         <span id="pg-nama" class="medan-fx-nama w-16 sm:w-20" aria-live="polite">A1</span>
         <span class="medan-fx-fx" aria-hidden="true">fx</span>
-        <input id="pg-bar" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="<?= te('pg.bar') ?>"
+        <input id="pg-bar" type="text" data-simbol autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="<?= te('pg.bar') ?>"
                placeholder="<?= te('pg.bar_contoh') ?>" class="flex-1 min-w-0 h-12 sm:h-14 px-3.5 bg-transparent font-mono text-[0.9375rem] sm:text-base text-ink placeholder:text-muted focus:outline-none">
       </div>
       <p id="pg-hasil" class="px-4 py-1.5 font-mono text-xs empty:hidden text-muted border-t border-line bg-surface-2/40" aria-live="polite"></p>

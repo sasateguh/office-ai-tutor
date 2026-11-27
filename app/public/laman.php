@@ -30,7 +30,7 @@ if ($laluan === '/sitemap.xml') {
 $bahasa = $h['bahasa'] ?? (str_starts_with($laluan, '/en/') ? 'en' : 'ms');
 Bahasa::tetap($bahasa);
 
-$templat = $h === null ? null : ($h['subjek'] === null ? 'utama' : Laluan::templat($h['subjek'], $h['halaman']));
+$templat = $h === null ? null : ($h['subjek'] === null ? 'utama' : (isset($h['fungsi']) ? 'fungsi' : Laluan::templat($h['subjek'], $h['halaman'])));
 if ($templat === null || ($h['subjek'] !== null && !Subjek::bolehLihat($h['subjek']))) {
     http_response_code(404);
     Papar::halaman('404', ['subjekId' => null, 'halaman' => '404']);
@@ -39,4 +39,4 @@ if ($templat === null || ($h['subjek'] !== null && !Subjek::bolehLihat($h['subje
 
 $subjekId = $h['subjek'];
 $halaman = $h['halaman'];
-Papar::halaman($templat, ['subjekId' => $subjekId, 'halaman' => $halaman]);
+Papar::halaman($templat, ['subjekId' => $subjekId, 'halaman' => $halaman, 'fungsi' => $h['fungsi'] ?? null]);

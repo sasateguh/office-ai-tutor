@@ -6,7 +6,7 @@ require_once __DIR__ . '/Bahasa.php';
 require_once __DIR__ . '/Subjek.php';
 
 /**
- * URL laman (revamp v2): [/en]/ · [/en]/<subjek>/ · [/en]/<subjek>/<halaman>. Halaman setiap subjek = config/subjek.php
+ * URL laman (revamp v2): [/en]/ · [/en]/<subjek>/ · [/en]/<subjek>/<halaman> · [/en]/<subjek>/reference/<fungsi>. Halaman setiap subjek = config/subjek.php
  * 'halaman'. URL lama (/formula.php, /word/rujukan …) dialih 301 oleh lama() — pautan dalam nota/WhatsApp pelajar kekal.
  */
 final class Laluan
@@ -40,6 +40,20 @@ final class Laluan
         require_once __DIR__ . '/Kandungan.php';
         $p = Kandungan::baca($subjek, 'panduan', Bahasa::kod());
         return is_array($p) ? array_map(fn($g) => is_array($g) ? Kandungan::rujukBab($g) : $g, $p) : [];
+    }
+
+    /** @return array<string,array> halaman fungsi subjek (nama huruf besar → data), [] bila subjek tiada pek 'fungsi' */
+    public static function fungsi(string $subjek, string $bahasa): array
+    {
+        require_once __DIR__ . '/Kandungan.php';
+        $d = Kandungan::baca($subjek, 'fungsi', $bahasa);
+        return is_array($d) ? $d : [];
+    }
+
+    /** URL halaman satu fungsi, cth /excel/reference/vlookup. */
+    public static function fungsiUrl(string $subjek, string $nama, ?string $bahasa = null): string
+    {
+        return self::subjek($subjek, 'reference', $bahasa) . '/' . strtolower($nama);
     }
 
     public static function utama(?string $bahasa = null): string
@@ -94,6 +108,19 @@ final class Laluan
         }
         if ($laluan === '/') {
             return ['bahasa' => $bahasa, 'subjek' => null, 'halaman' => ''];
+        }
+        // Halaman satu fungsi: /<subjek>/reference/<nama> (config/pek/<subjek>/[en/]fungsi.php; templat 'fungsi'). Nama huruf
+        // besar atau garis miring di hujung = 301 ke bentuk kanonik huruf kecil; fungsi tanpa halaman = 404.
+        if (preg_match('~^/([a-z]{2,20})/reference/([A-Za-z0-9.]{1,40})(/?)$~', $laluan, $m)) {
+            $nama = strtoupper($m[2]);
+            if (!Subjek::sah($m[1]) || !isset(self::fungsi($m[1], $bahasa)[$nama])) {
+                return null;
+            }
+            $kanonik = strtolower($nama);
+            if ($m[2] !== $kanonik || $m[3] === '/') {
+                return ['alih' => Bahasa::awalan($bahasa) . "/{$m[1]}/reference/$kanonik"];
+            }
+            return ['bahasa' => $bahasa, 'subjek' => $m[1], 'halaman' => 'reference', 'fungsi' => $nama];
         }
         if (!preg_match('~^/([a-z]{2,20})(/(' . self::HALAMAN . ')?)?/?$~', $laluan, $m)) {
             return null;

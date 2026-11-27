@@ -360,6 +360,7 @@ return [
                 ['Kad KPI', 'Sel besar yang merujuk PivotTable dengan <code>GETPIVOTDATA</code> atau merujuk jadual dengan <code>SUMIFS</code>. Tambah label kecil dan perbandingan dengan tempoh lepas.'],
                 ['Carta di tengah', 'Dua hingga empat carta, setiap satu menjawab satu soalan. Saiz sama, sejajar pada grid sel.'],
                 ['Slicer di tepi', 'Slicer dan timeline dalam satu lajur di kiri atau baris di atas. Sambungkan setiap slicer ke semua PivotTable melalui Report Connections.'],
+                ['Susun sejajar', 'Pilih beberapa carta atau slicer dengan Ctrl+klik → Page Layout → Arrange → <strong>Align</strong> → Align Top atau Distribute Horizontally. Dalam PowerPoint, Arrange ada dalam tab Home; dalam Excel, gunakan Page Layout.'],
                 ['Satu warna aksen', 'Kelabu untuk semua data biasa. Satu warna untuk perkara yang pembaca mesti lihat, contohnya bulan semasa atau nilai di bawah sasaran.'],
                 ['Kemasan', 'View → nyahtanda <strong>Gridlines</strong>. Gunakan format nombor yang sama di seluruh sheet. Sembunyikan sheet Analisis jika pembaca tidak perlu melihatnya.'],
                 ['Kongsi', 'Untuk PDF: Page Layout → Orientation → Landscape, kemudian Scale to Fit → Width 1 page dan Height 1 page. Untuk paparan skrin, uji pada skrin komputer riba biasa, bukan monitor besar sahaja.'],

@@ -282,7 +282,7 @@ Peraturan: "mod" = "choice" (pilih satu; "betul" = nombor pilihan bermula 1, 3â€
             <details id="arahan-ai" class="mt-3 rounded-2xl border border-purple-100 p-4 scroll-mt-24" <?= ($borang['action'] ?? '') === 'kandungan_prompt' ? 'open' : '' ?>>
                 <summary class="cursor-pointer font-bold text-sm text-gray-800 py-2">Arahan AI tutor</summary>
                 <?php $ralatBorang('kandungan_prompt'); ?>
-                <p class="text-xs text-gray-600 mt-3 mb-2">Cara AI menjawab pelajar: bahasa, gaya, skop, topik kelas semasa. Terpakai pada soalan seterusnya.</p>
+                <p class="text-xs text-gray-600 mt-3 mb-2">Cara AI menjawab pelajar: bahasa, gaya, skop, topik kelas semasa. Terpakai pada soalan seterusnya. Peta laman (pautan halaman, bahagian, set latihan) dan rujukan tersemak yang sepadan dengan soalan ditambah sendiri di hujung arahan ini, jadi URL tidak perlu ditulis di sini. Selepas mengubah arahan, jalankan <code>excel/alat/eval-tutor.py</code> di pelayan.</p>
                 <form method="POST" class="space-y-3">
                     <input type="hidden" name="_token" value="<?= $tok ?>"><input type="hidden" name="action" value="kandungan_prompt"><?= $sub ?>
                     <textarea name="prompt" rows="12" maxlength="6000" aria-label="Arahan AI tutor" class="<?= $kelasInput ?> text-xs leading-relaxed"><?= $h(($borang['action'] ?? '') === 'kandungan_prompt' ? ($borang['prompt'] ?? '') : Kandungan::baca($subjekK, 'prompt', $bahasaK)) ?></textarea>

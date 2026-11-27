@@ -15,6 +15,7 @@ $demo = reset($pg);
 $data = ['demo' => ['grid' => array_slice($demo['grid'], 0, 8), 'formula' => $demo['cadangan'][2] ?? $demo['cadangan'][0]]];
 $skrip = ['/assets/vendor/formula.min.js', '/assets/js/formula-enjin.js', '/assets/js/demo.js'];
 $pj = $laman['pengajar'];
+$lt = $laman['latihan'] ?? [];   // latihan untuk organisasi (config/laman.php)
 // cabang (Office | AI): tajuk cabang + kad dikumpul hanya bila > 1 cabang hidup (Office sahaja = susun atur asal)
 $kumpulan = Subjek::ikutCabang($hidup);
 $berkumpul = count($kumpulan) > 1;
@@ -137,12 +138,9 @@ $angka = array_filter([
       <p class="mt-4 text-ink-2 text-[1.0625rem] leading-relaxed"><?= te('utama.cara.ringkas') ?></p>
     </div>
     <ol class="mt-12 grid gap-5 md:grid-cols-3" data-muncul>
-      <?php foreach ([['book-open', 'rujuk', 'word'], ['square-check-big', 'latih', 'excel'], ['message-square', 'tanya', 'powerpoint']] as $i => [$ik, $k, $warna]): ?>
+      <?php foreach ([['book-open', 'rujuk', 'word'], ['square-check-big', 'latih', 'excel'], ['message-square', 'tanya', 'powerpoint']] as [$ik, $k, $warna]): // urutan = <ol>; angka hiasan 01–03 dibuang 28 Nov 2026 (axe color-contrast) ?>
       <li class="kad-timbul min-w-0 p-6 sm:p-7 flex flex-col" data-subjek="<?= $warna ?>">
-        <div class="flex items-center justify-between">
-          <span class="jubin"><?= Papar::ikon($ik, 'w-5 h-5') ?></span>
-          <span class="font-mono text-[2rem] font-semibold leading-none tabular-nums text-accent/25 tracking-tight" aria-hidden="true">0<?= $i + 1 ?></span>
-        </div>
+        <span class="jubin"><?= Papar::ikon($ik, 'w-5 h-5') ?></span>
         <h3 class="text-h3 mt-6"><?= te("utama.cara.$k.tajuk") ?></h3>
         <p class="mt-2 text-[0.9375rem] text-ink-2 leading-relaxed flex-1"><?= te("utama.cara.$k.teks") ?></p>
         <div class="mt-6 rounded-lg bg-surface-2 border border-line p-3.5 min-h-[3.75rem] flex items-center" aria-hidden="true">
@@ -178,10 +176,21 @@ $angka = array_filter([
         <p class="eyebrow-aksen">03 · <?= te('utama.pengajar.label') ?></p>
         <h2 class="tajuk-bahagian mt-3"><?= $e($pj['nama']) ?></h2>
         <p class="mt-3 text-ink-2 text-[1.0625rem] leading-relaxed max-w-[60ch]"><?= $e($pj['bio'][$bhs] ?? '') ?></p>
+        <?php if (!empty($lt['tempah'][$bhs])): ?>
+        <p class="mt-3 text-ink-2 text-[0.9375rem] leading-relaxed max-w-[60ch]" data-latihan><?= $e($lt['bukti'][$bhs] ?? '') ?> <?= te('utama.latihan.teks') ?></p>
+        <?php endif; ?>
       </div>
-      <?php if (!empty($pj['whatsapp'])): ?>
-      <a href="https://wa.me/<?= $e($pj['whatsapp']) ?>" target="_blank" rel="noopener" class="relative btn btn-lg btn-kedua justify-self-start md:justify-self-end"><?= Papar::ikon('message-circle') ?><?= te('utama.pengajar.hubungi') ?></a>
-      <?php endif; ?>
+      <div class="relative flex flex-col gap-2.5 justify-self-start md:justify-self-end">
+        <?php if (!empty($lt['tempah'][$bhs])): ?>
+        <a href="<?= $e($lt['tempah'][$bhs]) ?>" class="btn btn-lg btn-utama"><?= Papar::ikon('calendar') ?><?= te('utama.latihan.tempah') ?></a>
+        <?php endif; ?>
+        <?php if (!empty($pj['whatsapp'])): ?>
+        <a href="https://wa.me/<?= $e($pj['whatsapp']) ?>" target="_blank" rel="noopener" class="btn btn-lg btn-kedua"><?= Papar::ikon('message-circle') ?><?= te('utama.pengajar.hubungi') ?></a>
+        <?php endif; ?>
+        <?php if (!empty($lt['url'][$bhs])): ?>
+        <a href="<?= $e($lt['url'][$bhs]) ?>" class="pautan text-sm self-start"><?= te('utama.latihan.lihat') ?></a>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </section>

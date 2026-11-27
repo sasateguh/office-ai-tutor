@@ -8,6 +8,7 @@ $f = [Papar::class, 'f'];
 $bhs = Bahasa::kod();
 $info = Subjek::semua()[$subjekId];
 $skrip = ['/assets/js/tapis.js'];
+$atas = true;
 $slug = fn(string $n) => strtolower(trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', $n), '-'));
 // <wbr> di kedua-dua sisi anak panah: tanpanya "Options→Advanced→Save→Always" = satu perkataan tanpa titik pecah (limpah di 320 px)
 $langkah = fn(string $s) => implode('<wbr><span class="text-accent mx-1" aria-hidden="true">→</span><wbr>', array_map(fn($x) => '<span>' . $f(trim($x)) . '</span>', preg_split('/\s*→\s*/u', $s)));
@@ -43,6 +44,14 @@ $ikonKat = ['lookup' => 'search', 'logic' => 'braces', 'math' => 'calculator', '
     'finance' => 'banknote', 'info' => 'info', 'engr' => 'settings', 'db' => 'table', 'cube' => 'layers', 'web' => 'globe', 'compat' => 'refresh-cw'];
 ?>
 <div class="bekas pt-4 sm:pt-6">
+  <?php $halFn = Laluan::fungsi($subjekId, Bahasa::kod()); if ($halFn): ?>
+  <nav class="pt-2 pb-4" aria-label="<?= te('fn.hal.senarai') ?>">
+    <p class="text-sm font-medium text-ink-2"><?= te('fn.hal.senarai') ?></p>
+    <ul class="mt-2.5 flex flex-wrap gap-2">
+      <?php foreach (array_keys($halFn) as $n): ?><li><a class="cip font-mono" href="<?= $e(Laluan::fungsiUrl($subjekId, $n)) ?>"><?= $e($n) ?></a></li><?php endforeach; ?>
+    </ul>
+  </nav>
+  <?php endif; ?>
   <?php require __DIR__ . '/_bar-tapis.php'; ?>
   <div class="mt-8 space-y-12">
     <?php foreach ($susunan as $k): if (empty($ikut[$k])) continue; ?>
@@ -57,6 +66,7 @@ $ikonKat = ['lookup' => 'search', 'logic' => 'braces', 'math' => 'calculator', '
             <p class="fn-s"><?= $e($r['syntax']) ?></p>
             <?php if (!empty($r['example'])): ?><div class="fn-c"><code><?= $e($r['example']) ?></code><?php if (!empty($r['sample'])): ?><span>→ <?= $e($r['sample']) ?></span><?php endif; ?><button type="button" class="btn-ikon" data-salin="<?= $e($r['example']) ?>" aria-label="<?= $salin ?>"><?= $ikonSalin ?></button></div><?php endif; ?>
             <?php if (!empty($r['usecase'])): ?><p class="teks"><b><?= $kegunaan ?></b> <?= $f($r['usecase']) ?></p><?php endif; ?>
+            <?php if (isset($halFn[$r['name']])): ?><p><a class="pautan" href="<?= $e(Laluan::fungsiUrl($subjekId, $r['name'])) ?>"><?= te('fn.hal.panduan', ['nama' => $r['name']]) ?></a></p><?php endif; ?>
           </div>
         </details>
         <?php endforeach; ?>

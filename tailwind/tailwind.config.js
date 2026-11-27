@@ -9,7 +9,7 @@ module.exports = {
   darkMode: ['selector', '[data-tema="gelap"]'],
   // Token dalam komen/JS yang Tailwind salah baca sebagai kelas (`!fn`, `!teks` = JS "bukan"; backdrop-filter = komen _bingkai.php
   // yang MELARANGNYA): ~1 900 bait CSS mati. Tiada markup memakainya (diukur grep, W3 / D76).
-  blocklist: ['backdrop-filter', '!fn', '!teks', '!ralat', '!bahagian'],
+  blocklist: ['backdrop-filter', '!fn', '!teks', '!ralat', '!bahagian', '!aktif', '!tajuk'],
   theme: {
     container: { center: true, padding: { DEFAULT: '1.25rem', sm: '1.5rem', lg: '2rem' } },
     extend: {

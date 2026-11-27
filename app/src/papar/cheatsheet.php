@@ -18,6 +18,7 @@ $kp = ['ikon' => 'list', 'eyebrow' => $info['nama'], 'tajuk' => $f($c['tajuk'] ?
     'aksi' => '<button type="button" class="btn btn-kedua btn-sm" onclick="window.print()" data-cetak="sorok">' . Papar::ikon('printer') . te('cs.cetak') . '</button>'];
 require __DIR__ . '/_kepala-hal.php';
 $bil = 0;
+$atas = true;
 ?>
 
 <div class="bekas grid lg:grid-cols-[14rem_1fr] gap-10 lg:gap-14 pt-10 sm:pt-14 pb-16">
@@ -33,6 +34,17 @@ $bil = 0;
   </nav>
 
   <div class="min-w-0 space-y-16">
+    <details class="lg:hidden kad-timbul overflow-hidden" id="kandungan-telefon" data-cetak="sorok">
+      <summary class="list-none cursor-pointer flex items-center justify-between gap-3 px-4 h-12 font-medium">
+        <span class="inline-flex items-center gap-2.5"><?= Papar::ikon('list', 'w-4 h-4 text-accent') ?><?= te('cs.kandungan') ?><span class="text-sm font-normal text-muted tabular-nums"><?= count($c['bahagian'] ?? []) ?></span></span>
+        <?= Papar::ikon('chevron-down', 'w-4 h-4 text-muted') ?>
+      </summary>
+      <ul class="border-t border-line p-1.5 text-[0.9375rem]">
+        <?php foreach ($c['bahagian'] ?? [] as $i => $b): ?>
+        <li><a class="flex items-baseline gap-3 px-2.5 py-2.5 rounded-md hover:bg-surface-2" href="#<?= $e($b['id']) ?>"><span class="font-mono text-[0.6875rem] text-muted tabular-nums w-5 shrink-0"><?= sprintf('%02d', $i + 1) ?></span><span class="min-w-0"><?= $f($b['tajuk']) ?></span></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </details>
     <?php foreach ($c['bahagian'] ?? [] as $b): ?>
     <section id="<?= $e($b['id']) ?>" class="scroll-mt-24" data-sauh-bahagian>
       <div class="kepala-bahagian">

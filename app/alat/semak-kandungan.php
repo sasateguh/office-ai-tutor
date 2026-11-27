@@ -241,6 +241,37 @@ foreach (array_diff($pilih, ['formulas']) as $s) {
             if ($k($ms) !== $k($en)) {
                 $m($rel, 'kunci utama ms ≠ en');
             }
+        } elseif ($jenis === 'fungsi') {
+            // halaman fungsi (src/papar/fungsi.php): nama + susunan, argumen (nama, wajib), kod ralat, berkaitan, bilangan petua,
+            // bilangan contoh + saiz grid SAMA BM/EN; setiap fungsi + berkaitan wujud dalam config/formulas; tiada medan kosong.
+            // Hasil setiap contoh disemak oleh enjin formula dalam ujian/uji_fungsi.py.
+            $bentuk = fn($d) => array_map(fn($x) => [array_column($x['argumen'] ?? [], 'nama'), array_column($x['argumen'] ?? [], 'wajib'),
+                array_column($x['ralat'] ?? [], 'kod'), $x['berkaitan'] ?? [], count($x['petua'] ?? []),
+                array_map(fn($c) => [count($c['grid']), max(array_map('count', $c['grid']))], $x['contoh'] ?? [])], $d);
+            if (array_keys($ms) !== array_keys($en) || $bentuk($ms) !== $bentuk($en)) {
+                $m($rel, 'fungsi ms ≠ en (nama/susunan/argumen/wajib/ralat/berkaitan/petua/grid)');
+            }
+            require_once "$AKAR/src/Fungsi.php";
+            $adaFn = array_column(Fungsi::semua('ms'), 'name');
+            foreach (['ms' => $ms, 'en' => $en] as $b => $d) {
+                foreach ($d as $nama => $x) {
+                    foreach (array_merge([$nama], $x['berkaitan'] ?? []) as $n) {
+                        if (!in_array($n, $adaFn, true)) {
+                            $m("$rel ($b)", "fungsi \"$n\" tiada dalam config/formulas");
+                        }
+                    }
+                    foreach (['ringkas', 'argumen', 'contoh', 'ralat', 'petua', 'berkaitan', 'tanya'] as $kk) {
+                        if (empty($x[$kk])) {
+                            $m("$rel ($b)", "$nama: medan $kk kosong");
+                        }
+                    }
+                    foreach ($x['contoh'] ?? [] as $i => $c) {
+                        if (!str_starts_with((string) ($c['f'] ?? ''), '=') || ($c['hasil'] ?? '') === '' || empty($c['tajuk']) || empty($c['terang'])) {
+                            $m("$rel ($b)", "$nama contoh #$i: f (bermula =), hasil, tajuk, terang wajib");
+                        }
+                    }
+                }
+            }
         }
     }
 }

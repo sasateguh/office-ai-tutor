@@ -18,6 +18,10 @@ return [
         'pengasas' => ['@id' => ''],   // founder: schema.org Person @id
         'url' => ['ms' => '', 'en' => ''],   // footer link per language
     ],
+    // Analitik Umami (tanpa kuki, Do Not Track; data-domains = hos laman sahaja). id kosong = tiada tag.
+    'analitik' => ['skrip' => '', 'id' => '', 'domain' => ''],
+    // Latihan untuk organisasi (kad pengajar halaman utama): pautan tempahan + halaman latihan, ayat bukti. Kosong = disorok.
+    'latihan' => ['tempah' => ['ms' => '', 'en' => ''], 'url' => ['ms' => '', 'en' => ''], 'bukti' => ['ms' => '', 'en' => '']],
     'pengajar' => [
         'nama' => 'Instructor name',
         'peranan' => 'Instructor',

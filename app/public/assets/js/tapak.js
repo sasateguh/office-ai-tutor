@@ -66,6 +66,25 @@
         b.classList.add('disalin');   // tapak.css: ikon → tanda semak
         setTimeout(() => { b.setAttribute('aria-label', asal); b.classList.remove('disalin'); }, 1400);
     });
+
+    // butang "ke atas" halaman panjang (templat $atas; rujukan pantas di telefon ≈ 45 skrin): muncul selepas 1.5 skrin bila
+    // pelawat menatal ke ATAS (ke bawah = sedang membaca, butang disorok, sama dengan butang tutor terapung)
+    const atas = document.querySelector('[data-ke-atas]');
+    if (atas) {
+        let y0 = scrollY;
+        addEventListener('scroll', () => {
+            const y = scrollY;
+            if (Math.abs(y - y0) < 6) return;
+            atas.hidden = !(y > innerHeight * 1.5 && y < y0);
+            y0 = y;
+        }, { passive: true });
+        atas.addEventListener('click', () => { atas.hidden = true; });
+    }
+    // kandungan telefon (rujukan pantas): tutup selepas memilih bahagian
+    document.querySelectorAll('#kandungan-telefon a').forEach((a) => a.addEventListener('click', () => {
+        const d = document.getElementById('kandungan-telefon');
+        if (d) d.open = false;
+    }));
 })();
 
 // Dialog pengesahan dalam halaman (ganti confirm() pelayar): sahkan({tajuk, teks, ya, tidak, bahaya}) → Promise<boolean>.

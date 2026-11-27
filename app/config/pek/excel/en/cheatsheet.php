@@ -360,6 +360,7 @@ return [
                 ['KPI cards', 'Large cells that refer to a PivotTable with <code>GETPIVOTDATA</code> or to a table with <code>SUMIFS</code>. Add a small label and a comparison with the previous period.'],
                 ['Charts in the middle', 'Two to four charts, each answering one question. Same size, aligned to the cell grid.'],
                 ['Slicers at the side', 'Slicers and timelines in one column on the left or one row at the top. Connect every slicer to all PivotTables through Report Connections.'],
+                ['Line them up', 'Select several charts or slicers with Ctrl+click → Page Layout → Arrange → <strong>Align</strong> → Align Top or Distribute Horizontally. In PowerPoint, Arrange is on the Home tab; in Excel, use Page Layout.'],
                 ['One accent color', 'Gray for all ordinary data. One color for what the reader must see, for example the current month or a value below target.'],
                 ['Finishing', 'View → uncheck <strong>Gridlines</strong>. Use the same number formats across the sheet. Hide the Analysis sheet if readers do not need it.'],
                 ['Sharing', 'For PDF: Page Layout → Orientation → Landscape, then Scale to Fit → Width 1 page and Height 1 page. For on-screen use, test on an ordinary laptop screen, not only a large monitor.'],
