@@ -32,6 +32,13 @@
     }
     function sisip(t, ganti) {
         const i = aktif;
+        if (ganti !== undefined) {
+            // cip fungsi: nama separa dikira semula pada kursor SEMASA. Kursor boleh beralih (ketik dalam medan) tanpa peristiwa
+            // 'input', jadi bilangan yang disimpan semasa lukis() boleh basi dan memadam aksara lain (dapatan penyemak 28 Nov 2026:
+            // "=SU", kursor ke 1, ketik SUM → "SUM(SU", tanda = hilang).
+            const p = separa().toUpperCase();
+            ganti = p && t.toUpperCase().startsWith(p) ? p.length : 0;
+        }
         const s = i.selectionStart == null ? i.value.length : i.selectionStart, e = i.selectionEnd == null ? s : i.selectionEnd;
         i.setRangeText(t, Math.max(0, s - (Number(ganti) || 0)), e, 'end');
         if (document.activeElement !== i) i.focus({ preventScroll: true });
@@ -85,4 +92,6 @@
         }, 200);
     });
     document.addEventListener('input', (e) => { if (aktif && e.target === aktif) lukis(); });
+    // kursor beralih tanpa menaip (ketik di tengah formula): cadangan fungsi ikut kedudukan baharu
+    document.addEventListener('selectionchange', () => { if (aktif && bar && !bar.hidden && document.activeElement === aktif) lukis(); });
 })();

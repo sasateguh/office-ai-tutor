@@ -9,7 +9,17 @@ return [
     // RUJUKAN TERSEMAK dalam arahan sistem: entri laman (rujukan ciri, rujukan pantas, fungsi) yang paling sepadan dengan soalan.
     'rujukan_had' => 3,          // bilangan entri paling banyak (had token seminit Groq ~8K setiap kunci)
     'rujukan_aksara' => 300,     // had aksara setiap entri
-    'rujukan_skor_min' => 3,     // padanan tajuk = 3, padanan isi = 1; di bawah ini = tidak dimasukkan
+    // Skor entri = jumlah berat kata soalan yang sepadan (berat = kejarangan kata dalam korpus, IDF; padanan dalam isi × berat_isi).
+    // Entri dimasukkan bila skor ≥ nisbah × jumlah berat kata soalan: satu kata umum yang sama ("cell", "sheet") tidak mencukupi.
+    'rujukan_nisbah' => 0.75,    // diukur 28 Nov 2026 atas 25 soalan: 0.5 = masih 6 rujukan palsu, 0.75 = 1 lemah, yang betul kekal
+    'rujukan_berat_isi' => 0.5,
+    'rujukan_kata_atas' => 4,    // maklumat soalan = jumlah berat 4 kata paling jarang (soalan panjang tetap boleh mendapat rujukan)
+    'rujukan_kata_min' => 2,     // kata soalan berbeza yang mesti sepadan (kata majmuk = 2); soalan satu kata: 1
+    // Nama fungsi yang DIKIRA walaupun ditaip huruf kecil (vlookup, index match). Fungsi lain hanya bila HURUF BESAR atau diikuti "(":
+    // perkataan biasa seperti sign, drop, type, sheet, text, find, value, decimal, count JANGAN masuk (dapatan penyemak 28 Nov 2026).
+    'fungsi_kecil' => ['VLOOKUP', 'XLOOKUP', 'HLOOKUP', 'SUMIF', 'SUMIFS', 'COUNTIF', 'COUNTIFS', 'COUNTA', 'COUNTBLANK', 'AVERAGEIF',
+        'AVERAGEIFS', 'IFERROR', 'IFNA', 'INDEX', 'MATCH', 'XMATCH', 'SUMPRODUCT', 'TEXTJOIN', 'CONCATENATE', 'CONCAT', 'DATEDIF',
+        'NETWORKDAYS', 'EOMONTH', 'EDATE', 'SUM', 'AVERAGE', 'ROUND', 'ROUNDUP', 'ROUNDDOWN', 'TRIM', 'PROPER', 'SUBTOTAL'],
     // Kata yang tidak dikira semasa memadan soalan dengan rujukan (BM + EN, huruf kecil).
     'kata_henti' => ['yang', 'dan', 'untuk', 'dalam', 'ini', 'itu', 'anda', 'saya', 'kami', 'dengan', 'macam', 'mana', 'nak', 'hendak',
         'mahu', 'cara', 'bagaimana', 'apa', 'apakah', 'kenapa', 'mengapa', 'boleh', 'tak', 'tidak', 'supaya', 'kepada', 'pada', 'dari',

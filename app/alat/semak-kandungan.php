@@ -272,6 +272,20 @@ foreach (array_diff($pilih, ['formulas']) as $s) {
                     }
                 }
             }
+            // satu sintaks rasmi di seluruh laman + tutor: halaman fungsi (Fungsi::sintaks daripada argumen) = config/formulas =
+            // pek formula penting (dapatan penyemak 28 Nov 2026: 5 daripada 10 berbeza, tutor memetik nama argumen lain)
+            foreach (['ms' => $ms, 'en' => $en] as $b => $d) {
+                $sumber = ['config/formulas' => array_column(Fungsi::semua($b), 'syntax', 'name'),
+                    'pek/excel/formula' => array_column(Kandungan::benih('excel', 'formula', $b)['formula'] ?? [], 'syntax', 'name')];
+                foreach ($d as $nama => $x) {
+                    $g = Fungsi::sintaks($nama, $x['argumen'] ?? []);
+                    foreach ($sumber as $sb => $sx) {
+                        if (isset($sx[$nama]) && $sx[$nama] !== $g) {
+                            $m("$rel ($b)", "$nama: sintaks $sb \"{$sx[$nama]}\" ≠ halaman \"$g\"");
+                        }
+                    }
+                }
+            }
         }
     }
 }

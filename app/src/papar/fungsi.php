@@ -9,13 +9,19 @@ $e = [Papar::class, 'e'];
 $f = [Papar::class, 'f'];
 $bhs = Bahasa::kod();
 $d = Laluan::fungsi($subjekId, $bhs)[$fungsi];
+// medan hilang (fail data/kandungan yang lama atau separa) = kosong, bukan amaran PHP (dapatan penyemak 28 Nov 2026)
+$d += ['ringkas' => '', 'argumen' => [], 'contoh' => [], 'ralat' => [], 'petua' => [], 'berkaitan' => [], 'tanya' => ''];
+$d['contoh'] = array_values(array_map(fn($c) => $c + ['tajuk' => '', 'terang' => '', 'hasil' => ''],
+    array_filter($d['contoh'], fn($c) => !empty($c['grid']) && is_array($c['grid'][0] ?? null) && isset($c['f']))));
+$d['argumen'] = array_map(fn($a) => $a + ['nama' => '', 'wajib' => false, 'terang' => ''], $d['argumen']);
+$d['ralat'] = array_map(fn($r) => $r + ['kod' => '', 'terang' => ''], $d['ralat']);
 $info = current(array_filter(Fungsi::semua($bhs), fn($r) => $r['name'] === $fungsi)) ?: ['syntax' => $fungsi . '()', 'cat' => '', 'version' => ''];
 $semuaFungsi = array_column(Fungsi::semua($bhs), null, 'name');
 $adaHalaman = Laluan::fungsi($subjekId, $bhs);
 $slug = fn(string $n) => strtolower(trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', $n), '-'));
 $urlFungsi = fn(string $n) => isset($adaHalaman[$n]) ? Laluan::fungsiUrl($subjekId, $n) : Laluan::subjek($subjekId, 'reference') . '#fn-' . $slug($n);
 // sintaks dijana daripada argumen halaman ini (nama rasmi Microsoft) supaya sepadan dengan senarai Argumen di bawahnya
-$sintaks = $fungsi . '(' . implode(', ', array_map(fn($a) => $a['wajib'] ? $a['nama'] : '[' . $a['nama'] . ']', $d['argumen'])) . ')';
+$sintaks = Fungsi::sintaks($fungsi, $d['argumen']);
 $versi = isset($d['versi']) ? (string) $d['versi'] : match ($info['version'] ?? '') {
     '365' => 'Microsoft 365', 'legacy' => t('fn.lama'), '', '2007' => t('fn.hal.versi_semua'), default => 'Excel ' . $info['version'],
 };
@@ -91,7 +97,7 @@ $remah = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'item
     <h2 id="fn-cuba" class="text-h3"><?= te('fn.hal.cuba') ?></h2>
     <p class="mt-2 text-sm text-ink-2 max-w-[62ch]"><?= te('fn.hal.cuba_nota') ?></p>
     <div class="mt-5 space-y-6">
-      <?php foreach ($d['contoh'] as $i => $c): $lajur = max(array_map('count', $c['grid'])); ?>
+      <?php foreach ($d['contoh'] as $i => $c): $lajur = max(array_map(fn($r) => is_array($r) ? count($r) : 0, $c['grid'])); ?>
       <article class="kad-timbul overflow-hidden min-w-0" data-contoh="<?= $i ?>">
         <h3 class="px-4 pt-4 sm:p-6 sm:pb-0 font-semibold tracking-tight"><?= $f($c['tajuk']) ?></h3>
         <div class="tatal-x mt-3 border-t border-b border-line" tabindex="0" role="region" aria-label="<?= te('fn.hal.data') ?>: <?= $e(Papar::polos($c['tajuk'])) ?>">
@@ -168,8 +174,8 @@ $remah = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'item
     <div class="kad-timbul p-5 sm:p-6 min-w-0 flex flex-col">
       <span class="jubin jubin-sm" aria-hidden="true"><?= Papar::ikon('message-square', 'w-4 h-4') ?></span>
       <h2 class="mt-4 font-semibold tracking-tight"><?= te('fn.hal.tanya', ['nama' => $fungsi]) ?></h2>
-      <p class="mt-2 text-sm text-ink-2 flex-1">“<?= $e($d['tanya']) ?>”</p>
-      <a class="mt-4 btn btn-utama self-start" href="<?= Laluan::subjek($subjekId, 'tutor') ?>#q=<?= rawurlencode($d['tanya']) ?>"><?= te('tutor.tanya') ?><?= Papar::ikon('arrow-right') ?></a>
+      <?php if ($d['tanya'] !== ''): ?><p class="mt-2 text-sm text-ink-2 flex-1">“<?= $e($d['tanya']) ?>”</p><?php else: ?><span class="flex-1"></span><?php endif; ?>
+      <a class="mt-4 btn btn-utama self-start" href="<?= Laluan::subjek($subjekId, 'tutor') ?><?= $d['tanya'] !== '' ? '#q=' . rawurlencode($d['tanya']) : '' ?>"><?= te('tutor.tanya') ?><?= Papar::ikon('arrow-right') ?></a>
     </div>
   </section>
 </div>

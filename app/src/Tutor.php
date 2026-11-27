@@ -77,11 +77,45 @@ final class Tutor
     public static function rujukan(string $subjek, string $bhs, string $soalan): string
     {
         $tt = self::tetapan();
-        $kata = self::kata($soalan);
+        $kodRalat = '~#[A-Za-z0-9/]+[!?]?~';
+        $kata = self::kata((string) preg_replace($kodRalat, ' ', $soalan));
         if (!$kata && !preg_match('/[A-Za-z]/', $soalan)) {
             return '';
         }
         $dinamakan = $subjek === 'excel' ? self::fungsiDinamakan($soalan) : [];
+        // kata majmuk dua perkataan bersebelahan (pivot table → pivottable, drop down → dropdown): nama ciri Office ditulis rapat
+        // dalam tajuk entri (dapatan penyemak 28 Nov 2026: "cara buat pivot table" didahului dua entri "Create Table")
+        $asal = count($kata);
+        for ($i = 1; $i < $asal; $i++) {
+            $kata[] = $kata[$i - 1] . $kata[$i];
+        }
+        // berat kata = jarang dalam korpus (IDF): "cell", "sheet", "column" ada dalam ratusan entri, "pivot"/"slicer" dalam beberapa.
+        // Dapatan penyemak 28 Nov 2026: satu kata umum yang sama ("drop down" → "Fill Down", "count cells" → "Edit cell") = rujukan palsu.
+        $entri = array_values(array_filter(self::korpus($subjek, $bhs), fn($e) => $e['fungsi'] === ''));
+        $df = array_fill_keys($kata, 0);
+        foreach ($entri as $e) {
+            foreach ($kata as $k) {
+                if (self::padan($k, $e['kata_tajuk']) || self::padan($k, $e['kata_isi'])) {
+                    $df[$k]++;
+                }
+            }
+        }
+        // kata soalan yang TIADA dalam korpus mendapat berat tertinggi: topik itu tidak diliputi laman ("protect a sheet with a
+        // password" → hanya "sheet" dikenali), jadi entri yang sekadar berkongsi kata umum tidak layak. Kata majmuk tanpa padanan = 0.
+        $berat = [];
+        foreach ($kata as $i => $k) {
+            $berat[$k] = $df[$k] || $i < $asal ? log((count($entri) + 1) / ($df[$k] + 0.5)) : 0.0;
+        }
+        // maklumat soalan = berat kata asal yang PALING bermaklumat (soalan panjang tidak menjadikan setiap entri "lemah")
+        $atas = array_slice($berat, 0, $asal);
+        rsort($atas);
+        $maklumat = array_sum(array_slice($atas, 0, $tt['rujukan_kata_atas']));
+        // pintasan (Ctrl+T, Ctrl+Shift+L) dan kod ralat (#VALUE!) yang ditaip dipadan TEPAT pada teks entri
+        preg_match_all('/\b(?:ctrl|alt|shift)(?:\s*\+\s*[\p{L}\p{N}↓↑←→]+)+/iu', $soalan, $pm);
+        preg_match_all($kodRalat, $soalan, $km);
+        $rapat = fn(string $s) => mb_strtolower((string) preg_replace('/\s*\+\s*/u', '+', $s));
+        $tepat = array_map($rapat, array_merge($pm[0], $km[0]));
+        $fungsiKata = array_flip(array_map('strtolower', array_keys($dinamakan)));
         $calon = [];
         foreach (self::korpus($subjek, $bhs) as $e) {
             if ($e['fungsi'] !== '') {
@@ -92,15 +126,40 @@ final class Tutor
                 }
                 continue;
             }
-            $skor = 0;
-            foreach ($kata as $k) {
-                if (self::padan($k, $e['kata_tajuk'])) {
-                    $skor += 3;
-                } elseif (self::padan($k, $e['kata_isi'])) {
-                    $skor += 1;
+            $teks = $rapat($e['tajuk'] . ' ' . $e['isi']);
+            foreach ($tepat as $p) {
+                if (preg_match('/(?<![\p{L}\p{N}+])' . preg_quote($p, '/') . '(?![\p{L}\p{N}+])/u', $teks)) {
+                    $calon[] = [1000.0, $e];
+                    continue 2;
                 }
             }
-            if ($skor >= $tt['rujukan_skor_min']) {
+            $skor = 0.0;
+            $kena = 0;
+            $diTajuk = false;
+            foreach ($kata as $i => $k) {
+                // nama fungsi = padanan TEPAT sahaja (awalan BM "susun ~ susunan" menjadikan countifs ~ count)
+                if (isset($fungsiKata[$k])) {
+                    if (in_array($k, $e['kata_tajuk'], true)) {
+                        $skor += $berat[$k];
+                        $diTajuk = true;
+                    } elseif (in_array($k, $e['kata_isi'], true)) {
+                        $skor += $berat[$k] * $tt['rujukan_berat_isi'];
+                    } else {
+                        continue;
+                    }
+                } elseif (self::padan($k, $e['kata_tajuk'])) {
+                    $skor += $berat[$k];
+                    $diTajuk = true;
+                } elseif (self::padan($k, $e['kata_isi'])) {
+                    $skor += $berat[$k] * $tt['rujukan_berat_isi'];
+                } else {
+                    continue;
+                }
+                $kena += $i < $asal ? 1 : 2;   // kata majmuk (pivottable) = dua kata soalan
+            }
+            // entri mesti (a) menampung ≥ nisbah maklumat soalan, (b) sama pada tajuk, (c) sepadan ≥ rujukan_kata_min kata soalan
+            // (soalan satu kata: 1). Satu kata umum yang sama ("cell", "down") = kebetulan, bukan rujukan.
+            if ($maklumat > 0 && $diTajuk && $skor >= $tt['rujukan_nisbah'] * $maklumat && $kena >= min($tt['rujukan_kata_min'], $asal)) {
                 $calon[] = [$skor, $e];
             }
         }
@@ -125,7 +184,7 @@ final class Tutor
     {
         $sah = self::pautanSah($bhs);
         $melayu = self::bahasaJawapan($jawapan) === 'ms';
-        $kepingan = preg_split('/(```.*?(?:```|$)|`[^`\n]*`)/s', $jawapan, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$jawapan];
+        $kepingan = preg_split('/(```.*?(?:```|$)|~~~.*?(?:~~~|$)|`[^`\n]*(?:\n[^`\n]*)?`)/s', $jawapan, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$jawapan];
         foreach ($kepingan as $i => &$k) {
             if ($i % 2 === 1) {
                 continue;   // kod: jangan sentuh
@@ -154,19 +213,25 @@ final class Tutor
      */
     private static function gantiBm(string $teks): string
     {
-        $lindung = '/("[^"\n]*"|“[^”\n]*”|=[A-Za-z][A-Za-z0-9.]*\((?:[^()\n]|\([^()\n]*\))*\))/u';
-        $bah = preg_split($lindung, $teks, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$teks];
-        foreach ($bah as $j => &$t) {
-            if ($j % 2 === 1) {
-                continue;
-            }
+        // dilindung: teks berpetik, nama helaian berpetik ('Lembar Kerja'!A1), formula dengan kurungan bersarang mana-mana aras
+        // (dapatan penyemak 28 Nov 2026: dua aras ke atas dan nama helaian berpetik dahulu ditukar)
+        $lindung = '/"[^"\n]*"|“[^”\n]*”|\'[^\'\n]+\'!|=[A-Za-z][A-Za-z0-9.]*(\((?:[^()\n]++|(?1))*\))/u';
+        $tukar = function (string $t): string {
             foreach (self::tetapan()['ganti_bm'] as $dari => $ke) {
                 $t = (string) preg_replace_callback('/(?<![\p{L}\p{N}_\-\x{2010}\x{2011}])' . preg_quote($dari, '/') . '(?![\p{L}\p{N}_\-\x{2010}\x{2011}])/iu',
                     fn($m) => self::ikutHuruf($m[0], $ke), $t);
             }
+            return $t;
+        };
+        $out = '';
+        $dari = 0;
+        if (preg_match_all($lindung, $teks, $m, PREG_OFFSET_CAPTURE)) {
+            foreach ($m[0] as [$s, $pos]) {
+                $out .= $tukar(substr($teks, $dari, $pos - $dari)) . $s;
+                $dari = $pos + strlen($s);
+            }
         }
-        unset($t);
-        return implode('', $bah);
+        return $out . $tukar(substr($teks, $dari));
     }
 
     /** 'ms' | 'en' | 'campur' daripada kata fungsi biasa (di luar kod) — penggantian BM hanya untuk jawapan Melayu. */
@@ -297,18 +362,28 @@ final class Tutor
     }
 
     /**
-     * Fungsi Excel yang dinamakan dalam soalan: nama → kedudukan dalam soalan (0 = pertama). Nama ≥ 4 aksara dipadan tanpa
-     * mengira huruf (vlookup); nama pendek (IF, OR, PI, N, T) hanya bila ditaip HURUF BESAR supaya "if" Inggeris tidak dikira.
+     * Fungsi Excel yang DINAMAKAN dalam soalan: nama → kedudukan (0 = pertama). Dikira bila (a) diikuti "(" — sign(, round( —
+     * (b) ditaip HURUF BESAR ≥ 2 aksara (IF, SUM), kecuali soalan yang seluruhnya huruf besar, atau (c) nama dalam config/tutor.php
+     * 'fungsi_kecil' (vlookup, sumif… yang lazim ditaip huruf kecil). Kod ralat (#N/A, #VALUE!) dan pintasan (Ctrl+T) dibuang dahulu.
+     * Dapatan penyemak 28 Nov 2026: perkataan biasa yang kebetulan nama fungsi ("$ sign" → SIGN, "drop down" → DROP, "chart type"
+     * → TYPE, "#N/A" → N, "Ctrl+T" → T) mengisi blok RUJUKAN TERSEMAK dengan fungsi yang tiada kaitan.
      */
-    private static function fungsiDinamakan(string $soalan): array
+    public static function fungsiDinamakan(string $soalan): array
     {
         static $nama = null;
         $nama ??= array_flip(array_column(Fungsi::semua('ms'), 'name'));
+        $kecil = array_flip(array_map('strtoupper', self::tetapan()['fungsi_kecil'] ?? []));
+        $s = (string) preg_replace(['~#[A-Za-z0-9/]+[!?]?~', '/\b(?:ctrl|alt|shift|cmd|option|fn)\s*\+\s*(?:[A-Za-z0-9]+\s*\+\s*)*[A-Za-z0-9]+/i'], ' ', $soalan);
+        $besarSemua = !preg_match('/[a-z]/', $s);
+        preg_match_all('/([A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]|[A-Za-z])(\s*\()?/', $s, $m, PREG_SET_ORDER);
         $out = [];
-        preg_match_all('/[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]|[A-Za-z]/', $soalan, $m);
-        foreach ($m[0] as $w) {
-            $u = strtoupper($w);
-            if (isset($nama[$u]) && !isset($out[$u]) && (strlen($w) >= 4 || $w === $u)) {
+        foreach ($m as $x) {
+            $u = strtoupper($x[1]);
+            if (!isset($nama[$u]) || isset($out[$u])) {
+                continue;
+            }
+            $besar = !$besarSemua && $x[1] === $u && strlen($u) >= 2;
+            if (!empty($x[2]) || $besar || isset($kecil[$u])) {
                 $out[$u] = count($out);
             }
         }
@@ -352,6 +427,9 @@ final class Tutor
 
     private static function ikutHuruf(string $asal, string $baru): string
     {
+        if (mb_strlen($asal) > 1 && $asal === mb_strtoupper($asal)) {
+            return mb_strtoupper($baru);
+        }
         return mb_substr($asal, 0, 1) !== mb_strtolower(mb_substr($asal, 0, 1)) ? mb_strtoupper(mb_substr($baru, 0, 1)) . mb_substr($baru, 1) : $baru;
     }
 

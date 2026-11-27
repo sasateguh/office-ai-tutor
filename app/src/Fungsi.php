@@ -35,4 +35,22 @@ final class Fungsi
         }
         return $cache[$bahasa] = $out;
     }
+
+    /**
+     * Sintaks rasmi Microsoft daripada senarai argumen halaman fungsi (config/pek/excel/[en/]fungsi.php): argumen pilihan dalam
+     * [ ], pasangan berulang ("criteria_range2, criteria2, …") = "[criteria_range2, criteria2], …". Satu sumber untuk halaman
+     * fungsi; config/formulas + config/pek/excel/formula.php mesti sama (alat/semak-kandungan.php — dapatan penyemak 28 Nov 2026:
+     * tutor memetik VLOOKUP(lookup_value, table, col_index, [exact]) sedangkan halaman yang dipautnya menulis nama lain).
+     * @param list<array{nama:string,wajib:bool}> $argumen
+     */
+    public static function sintaks(string $nama, array $argumen): string
+    {
+        $a = array_map(function (array $x): string {
+            if ($x['wajib']) {
+                return $x['nama'];
+            }
+            return preg_match('/^(.+), …$/u', $x['nama'], $m) ? '[' . $m[1] . '], …' : '[' . $x['nama'] . ']';
+        }, $argumen);
+        return $nama . '(' . implode(', ', $a) . ')';
+    }
 }

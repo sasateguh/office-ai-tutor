@@ -28,9 +28,15 @@
                 if (tajuk[i]) td.setAttribute('data-label', tajuk[i]);
             }));
         });
-        el.querySelectorAll('a[href]').forEach((a) => {
-            try { if (new URL(a.getAttribute('href'), location.href).origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } } catch (e) {}
+        // Pautan luar dalam APA JUA bentuk markdown (URL kosong, <autolink>, [t][1], <a> mentah, [url](url)) = teks biasa, dan imej =
+        // teks alt: arahan tutor membenarkan pautan PETA LAMAN sahaja. Tutor::kemasJawapan menapis bentuk [t](url) di pelayan; ini
+        // jaring terakhir selepas marked + DOMPurify (dapatan penyemak 28 Nov 2026: 7 bentuk pautan luar terlepas ke pelayar).
+        el.querySelectorAll('a').forEach((a) => {
+            let luar = true;
+            try { luar = new URL(a.getAttribute('href') || '', location.href).origin !== location.origin; } catch (e) {}
+            if (luar) a.replaceWith(document.createTextNode(a.textContent));
         });
+        el.querySelectorAll('img').forEach((i) => i.replaceWith(document.createTextNode(i.getAttribute('alt') || '')));
     }
 
     function baca() { try { const h = JSON.parse(localStorage.getItem(KUNCI) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
