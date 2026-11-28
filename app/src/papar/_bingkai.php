@@ -113,10 +113,10 @@ window.IKON = <?= json_encode(array_combine($ikonJs = ['check', 'lightbulb', 'me
     </a>
     <?php if ($subjekInfo): ?>
     <span class="text-line-2 select-none <?= $subjekId ? 'hidden sm:inline' : '' ?>" aria-hidden="true">/</span>
-    <details class="relative" id="pilih-subjek">
-      <summary class="list-none cursor-pointer flex items-center gap-1.5 h-9 px-2 rounded-md hover:bg-ink/5 font-medium text-[0.9375rem]">
-        <span class="jubin w-7 h-7 rounded-md"><?= Papar::ikon($subjekInfo['ikon'], 'w-4 h-4') ?></span>
-        <?= $e($subjekInfo['nama']) ?>
+    <details class="relative min-w-0" id="pilih-subjek">
+      <summary class="list-none cursor-pointer flex items-center gap-1.5 h-9 px-2 rounded-md hover:bg-ink/5 font-medium text-[0.9375rem] min-w-0">
+        <span class="jubin w-7 h-7 rounded-md shrink-0"><?= Papar::ikon($subjekInfo['ikon'], 'w-4 h-4') ?></span>
+        <span class="truncate"><?= $e($subjekInfo['nama']) ?></span>
         <?= Papar::ikon('chevron-down', 'w-3.5 h-3.5 text-muted') ?>
       </summary>
       <div class="absolute left-0 mt-2 w-64 kad-timbul shadow-tingkap p-1.5 z-50" role="menu">
@@ -146,9 +146,11 @@ window.IKON = <?= json_encode(array_combine($ikonJs = ['check', 'lightbulb', 'me
         <span class="tema-cerah"><?= Papar::ikon('moon', 'w-[1.125rem] h-[1.125rem]') ?></span>
         <span class="tema-gelap hidden"><?= Papar::ikon('sun', 'w-[1.125rem] h-[1.125rem]') ?></span>
       </button>
-      <?php if ($subjekInfo && in_array('tutor', Laluan::halaman($subjekId), true)): ?>
-      <a href="<?= Laluan::subjek($subjekId, 'tutor') ?>" class="hidden md:inline-flex btn btn-sm <?= $halaman === 'tutor' ? 'btn-kedua' : 'btn-utama' ?> ml-1">
-        <?= Papar::ikon('message-square', 'w-4 h-4') ?><?= te('hal.tutor') ?></a>
+      <?php if ($subjekInfo && in_array('tutor', Laluan::halaman($subjekId), true)):
+        // Tutor di bar atas pada SEMUA lebar: di telefon inilah pintu tutor (butang terapung disorok di telefon kerana menutup
+        // kawalan halaman — diukur 28 Nov 2026: cip penapis /formulas + senarai kandungan /cheatsheet sebaik dibuka, butang Salin) ?>
+      <a href="<?= Laluan::subjek($subjekId, 'tutor') ?>" data-tutor-kepala class="btn btn-sm <?= $halaman === 'tutor' ? 'btn-kedua' : 'btn-utama' ?> ml-1">
+        <?= Papar::ikon('message-square', 'w-4 h-4') ?><span data-tutor-label><?= te('hal.tutor') ?></span></a>
       <?php elseif (!$subjekInfo): ?>
       <a href="<?= Laluan::subjek('excel') ?>" class="hidden md:inline-flex btn btn-sm btn-utama ml-1"><?= te('utama.cta') ?></a>
       <?php endif; ?>
@@ -255,8 +257,9 @@ window.IKON = <?= json_encode(array_combine($ikonJs = ['check', 'lightbulb', 'me
 <?php if ($atas): ?>
 <a href="#isi" class="ke-atas" data-ke-atas hidden aria-label="<?= te('nav.ke_atas') ?>" data-cetak="sorok"><?= Papar::ikon('arrow-up', 'w-5 h-5') ?></a>
 <?php endif; ?>
-<?php // tutor terapung hanya di halaman rujukan (latihan ada butang Tanya sendiri; gambaran + tutor ada kad/halaman sendiri)
-if ($widget && $subjekId && in_array($halaman, ['cheatsheet', 'formulas', 'reference'], true) && in_array('tutor', Laluan::halaman($subjekId), true)) {
+<?php // tutor terapung: halaman dalam config/tutor.php 'widget_halaman' (latihan ada butang Tanya sendiri; gambaran + tutor ada kad/halaman sendiri)
+if ($widget && $subjekId && in_array($halaman, (require __DIR__ . '/../../config/tutor.php')['widget_halaman'] ?? [], true)
+    && in_array('tutor', Laluan::halaman($subjekId), true)) {
     require __DIR__ . '/_widget.php';
 } ?>
 </body>

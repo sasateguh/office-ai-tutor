@@ -214,8 +214,9 @@ final class Tutor
     private static function gantiBm(string $teks): string
     {
         // dilindung: teks berpetik, nama helaian berpetik ('Lembar Kerja'!A1), formula dengan kurungan bersarang mana-mana aras
-        // (dapatan penyemak 28 Nov 2026: dua aras ke atas dan nama helaian berpetik dahulu ditukar)
-        $lindung = '/"[^"\n]*"|“[^”\n]*”|\'[^\'\n]+\'!|=[A-Za-z][A-Za-z0-9.]*(\((?:[^()\n]++|(?1))*\))/u';
+        // (dapatan penyemak 28 Nov 2026: dua aras ke atas dan nama helaian berpetik dahulu ditukar). Petik pembuka TIDAK selepas
+        // digit: tanda inci (skrin 6") bukan pembuka — dahulu ia berpasangan dengan petik label seterusnya dan label itu ditukar.
+        $lindung = '/(?<!\d)"[^"\n]*"|“[^”\n]*”|\'[^\'\n]+\'!|=[A-Za-z][A-Za-z0-9.]*(\((?:[^()\n]++|(?1))*\))/u';
         $tukar = function (string $t): string {
             foreach (self::tetapan()['ganti_bm'] as $dari => $ke) {
                 $t = (string) preg_replace_callback('/(?<![\p{L}\p{N}_\-\x{2010}\x{2011}])' . preg_quote($dari, '/') . '(?![\p{L}\p{N}_\-\x{2010}\x{2011}])/iu',

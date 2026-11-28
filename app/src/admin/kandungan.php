@@ -282,6 +282,17 @@ Peraturan: "mod" = "choice" (pilih satu; "betul" = nombor pilihan bermula 1, 3â€
             <details id="arahan-ai" class="mt-3 rounded-2xl border border-purple-100 p-4 scroll-mt-24" <?= ($borang['action'] ?? '') === 'kandungan_prompt' ? 'open' : '' ?>>
                 <summary class="cursor-pointer font-bold text-sm text-gray-800 py-2">Arahan AI tutor</summary>
                 <?php $ralatBorang('kandungan_prompt'); ?>
+                <?php if (Kandungan::disunting($subjekK, 'prompt', $bahasaK)): // suntingan menindih arahan asal: pembaikan asal laman tidak sampai ke tutor
+                    $samaAsal = Kandungan::baca($subjekK, 'prompt', $bahasaK) === Kandungan::benih($subjekK, 'prompt', $bahasaK); ?>
+                <div data-arahan-disunting class="mt-3 px-4 py-3 rounded-2xl bg-amber-50 text-amber-900 border border-amber-200 text-sm">
+                    <p><strong>Arahan ini disunting di admin</strong> dan menindih arahan asal laman<?= $samaAsal ? ' (isinya masih sama dengan arahan asal)' : ' (isinya berbeza dengan arahan asal semasa)' ?>.
+                        Pembaikan arahan asal dalam kemas kini laman tidak sampai ke tutor selagi suntingan ini ada.</p>
+                    <form method="POST" class="mt-2" data-confirm="Suntingan ini dibuang dan tutor memakai arahan asal laman, termasuk kemas kini akan datang. Suntingan disimpan dalam Sejarah dan boleh dipulih." data-confirm-title="Guna arahan asal?" data-confirm-ok="Ya, guna asal" data-confirm-danger="0">
+                        <input type="hidden" name="_token" value="<?= $tok ?>"><input type="hidden" name="action" value="kandungan_prompt_asal"><?= $sub ?>
+                        <button class="px-4 py-2 rounded-xl border border-amber-300 bg-white text-amber-900 font-bold text-xs">Guna arahan asal</button>
+                    </form>
+                </div>
+                <?php endif; ?>
                 <p class="text-xs text-gray-600 mt-3 mb-2">Cara AI menjawab pelajar: bahasa, gaya, skop, topik kelas semasa. Terpakai pada soalan seterusnya. Peta laman (pautan halaman, bahagian, set latihan) dan rujukan tersemak yang sepadan dengan soalan ditambah sendiri di hujung arahan ini, jadi URL tidak perlu ditulis di sini. Selepas mengubah arahan, jalankan <code>excel/alat/eval-tutor.py</code> di pelayan.</p>
                 <form method="POST" class="space-y-3">
                     <input type="hidden" name="_token" value="<?= $tok ?>"><input type="hidden" name="action" value="kandungan_prompt"><?= $sub ?>

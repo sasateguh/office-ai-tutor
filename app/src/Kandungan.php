@@ -81,23 +81,43 @@ final class Kandungan
 
     private static function simpanTerus(string $subjek, string $jenis, $data, string $label, string $bahasa = 'ms'): void
     {
-        (function () use ($subjek, $jenis, $data, $label, $bahasa) {
-            $dir = self::akar() . '/' . self::rel($subjek, $bahasa);
-            if (!is_dir("$dir/sejarah")) {
-                mkdir("$dir/sejarah", 0700, true);
+        $dir = self::rekodSejarah($subjek, $jenis, $label, $bahasa);
+        self::tulisAtomik("$dir/$jenis.json", (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    }
+
+    /**
+     * Buang suntingan admin: kandungan kembali kepada asal laman (config/pek), termasuk kemas kini asal yang datang kemudian.
+     * Suntingan menindih asal selagi ia wujud (cth arahan AI tutor: pembaikan arahan asal tidak terpakai). Keadaan semasa
+     * masuk sejarah dahulu, jadi tindakan ini boleh dipulih dari Sejarah.
+     */
+    public static function asal(string $subjek, string $jenis, string $label, string $bahasa = 'ms'): void
+    {
+        self::semakNama($subjek, $jenis);
+        self::denganKunci(function () use ($subjek, $jenis, $label, $bahasa) {
+            if (self::disunting($subjek, $jenis, $bahasa)) {
+                unlink(self::rekodSejarah($subjek, $jenis, $label, $bahasa) . "/$jenis.json");
             }
-            $sebelum = json_encode(self::baca($subjek, $jenis, $bahasa), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-            // mikrosaat dalam nama: dua perubahan dalam saat yang sama mesti tersusun ikut masa (pulih memilih rekod yang betul)
-            $nama = date('Ymd-His') . '-' . sprintf('%06d', (int) (fmod(microtime(true), 1) * 1e6)) . bin2hex(random_bytes(1)) . "-$jenis.json";
-            file_put_contents("$dir/sejarah/$nama", json_encode(['label' => mb_substr($label, 0, 120), 'masa' => time(),
-                'data' => json_decode((string) $sebelum, true)], JSON_UNESCAPED_UNICODE));
-            $lama = glob("$dir/sejarah/*.json") ?: [];
-            sort($lama);
-            foreach (array_slice($lama, 0, max(0, count($lama) - self::SEJARAH_SIMPAN)) as $f) {
-                @unlink($f);
-            }
-            self::tulisAtomik("$dir/$jenis.json", (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-        })();
+        });
+    }
+
+    /** Rekod keadaan SEMASA (sebelum perubahan) dalam sejarah + pangkas yang lama. Dipanggil dalam kunci. Pulang folder kandungan. */
+    private static function rekodSejarah(string $subjek, string $jenis, string $label, string $bahasa): string
+    {
+        $dir = self::akar() . '/' . self::rel($subjek, $bahasa);
+        if (!is_dir("$dir/sejarah")) {
+            mkdir("$dir/sejarah", 0700, true);
+        }
+        $sebelum = json_encode(self::baca($subjek, $jenis, $bahasa), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        // mikrosaat dalam nama: dua perubahan dalam saat yang sama mesti tersusun ikut masa (pulih memilih rekod yang betul)
+        $nama = date('Ymd-His') . '-' . sprintf('%06d', (int) (fmod(microtime(true), 1) * 1e6)) . bin2hex(random_bytes(1)) . "-$jenis.json";
+        file_put_contents("$dir/sejarah/$nama", json_encode(['label' => mb_substr($label, 0, 120), 'masa' => time(),
+            'data' => json_decode((string) $sebelum, true)], JSON_UNESCAPED_UNICODE));
+        $lama = glob("$dir/sejarah/*.json") ?: [];
+        sort($lama);
+        foreach (array_slice($lama, 0, max(0, count($lama) - self::SEJARAH_SIMPAN)) as $f) {
+            @unlink($f);
+        }
+        return $dir;
     }
 
     /** @return array<int,array{fail:string,label:string,masa:int,jenis:string}> terbaru dahulu */

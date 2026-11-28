@@ -6,6 +6,11 @@ declare(strict_types=1);
  * Tutor AI: nilai yang boleh diubah tanpa menyentuh kod (dibaca oleh src/Tutor.php). Ubah → jalankan excel/alat/eval-tutor.py.
  */
 return [
+    // Butang tutor terapung (panel perbualan, src/papar/_widget.php) pada halaman ini sahaja, dari lebar 640 px. 'reference' termasuk
+    // halaman fungsi /<subjek>/reference/<nama>. Di telefon ia DISOROK: diukur 28 Nov 2026 (WebKit iPhone 13) ia menutup cip penapis
+    // /formulas dan senarai kandungan /cheatsheet sebaik dibuka, dan butang Salin semasa menatal — pintu tutor telefon = butang
+    // Tutor di bar atas (_bingkai.php). Latihan TIDAK: setiap soalan sudah ada butang "Tanya tutor" yang membawa soalan itu.
+    'widget_halaman' => ['cheatsheet', 'formulas', 'reference'],
     // RUJUKAN TERSEMAK dalam arahan sistem: entri laman (rujukan ciri, rujukan pantas, fungsi) yang paling sepadan dengan soalan.
     'rujukan_had' => 3,          // bilangan entri paling banyak (had token seminit Groq ~8K setiap kunci)
     'rujukan_aksara' => 300,     // had aksara setiap entri

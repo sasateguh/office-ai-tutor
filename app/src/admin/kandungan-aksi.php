@@ -168,6 +168,12 @@ try {
             $kembali = "/admin.php?$qs#arahan-ai";
             break;
 
+        case 'kandungan_prompt_asal':
+            Kandungan::asal($subjek, 'prompt', 'Guna arahan AI tutor asal laman', $bahasa);
+            $mesej = 'Tutor kini memakai arahan asal laman. Suntingan lama ada dalam Sejarah.';
+            $kembali = "/admin.php?$qs#arahan-ai";
+            break;
+
         case 'kandungan_pulih':
             $label = Kandungan::pulih($subjek, (string) ($_POST['fail'] ?? ''), $bahasa);
             $mesej = 'Dipulih ke keadaan sebelum: ' . $label . ' (pemulihan ini sendiri boleh diundur dari Sejarah).';
